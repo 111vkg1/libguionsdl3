@@ -31,6 +31,9 @@ struct GOS_Menu : public GOS_Element
 	{
 		if(!element) return;
 		element->Parent = this;
+		element->Id = *(FreeIdPool->begin());
+		FreeIdPool->insert(*(FreeIdPool->rbegin())+1);
+		FreeIdPool->erase(FreeIdPool->begin());
 		this->Childs.push_back(std::unique_ptr<GOS_Element>(element));
 	}
 

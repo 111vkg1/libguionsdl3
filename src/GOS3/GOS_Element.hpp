@@ -14,7 +14,8 @@ struct GOS_Element
     SDL_FRect Face = {0,0,0,0};
 	GOS_Element *Parent = nullptr;
 	std::vector<std::unique_ptr<GOS_Element>> Childs;
-    virtual ~GOS_Element() {};
+	std::set<int> *FreeIdPool = nullptr;
+	virtual ~GOS_Element() {};
 	virtual void Update(float x, float y, SDL_Event ev)
 	{
 	}

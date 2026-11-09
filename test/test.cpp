@@ -81,11 +81,7 @@ int main(int argc, char* argv[])
 	om_bx->Face = {150, 100, 100, 50};
 	om_bx->Color.SetAllTo(45);
 	om_bx->Visible = false;
-	om->AddElement(om_bx);
-	om->AddElement(rb1);
-	om->AddElement(rb2);
-	om->AddElement(rb3);
-
+	
 	GOS_ScrollingMenu *sm = new GOS_ScrollingMenu();
 	sm->Face = {250, 50, 125, 75};
 	sm->Color.SetAllTo(75);
@@ -93,17 +89,14 @@ int main(int argc, char* argv[])
 	sm_bx->Face = {250, 50, 100, 50};
 	sm_bx->Color.SetAllTo(35);
 	sm_bx->Color.g = 255;
-	sm->AddElement(sm_bx);
 	GOS_Box *sm_bx1 = new GOS_Box();
 	sm_bx1->Face = {250, 100, 100, 50};
 	sm_bx1->Color.SetAllTo(50);
 	sm_bx1->Color.b = 255;
-	sm->AddElement(sm_bx1);
 	GOS_Box *sm_bx2 = new GOS_Box();
 	sm_bx2->Face = {250, 150, 100, 50};
 	sm_bx2->Color.SetAllTo(100);
 	sm_bx2->Color.r = 255;
-	sm->AddElement(sm_bx2);
 
 	GOS_MeterHorizontal *mhl = new GOS_MeterHorizontal();
 	mhl->Color.SetAllTo(200);
@@ -127,6 +120,24 @@ int main(int argc, char* argv[])
 	gui.AddElement(om);
 	gui.AddElement(sm);
 	gui.AddElement(mvl);
+	
+	om->AddElement(om_bx);
+	om->AddElement(rb1);
+	om->AddElement(rb2);
+	om->AddElement(rb3);
+	sm->AddElement(sm_bx);
+	sm->AddElement(sm_bx1);
+	sm->AddElement(sm_bx2);
+
+	for(int i = 0; i < 20; i++){
+		auto *el = gui.GetElementById(i);
+		if(el)
+			std::cout << el->Name;
+		else
+			std::cout << "None";
+		std::cout << " : " << i << " : " << gui.FreeIdPool->contains(i) << '\n';
+	}
+
 	bool run = true;
     while(run) 
     {
@@ -137,7 +148,17 @@ int main(int argc, char* argv[])
 	       		run = false; 
    	    	}
 			if(event.button.button == SDL_BUTTON_LEFT) {
-				gui.EraseElementById(3);
+				gui.EraseElementById(4);
+				if(gui.GetElementById(2)->Active){
+					for(int i = 0; i < 20; i++){
+						auto *el = gui.GetElementById(i);
+						if(el)
+							std::cout << el->Name;
+						else
+							std::cout << "None";
+						std::cout << " : " << i << " : " << gui.FreeIdPool->contains(i) << '\n';
+					}
+				}
 			}
 			if(gui.GetElementById(0)->GetValue() == 1){
 				run = false;

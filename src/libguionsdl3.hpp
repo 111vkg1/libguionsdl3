@@ -4,6 +4,7 @@
 #include<SDL3/SDL.h>
 #include<vector>
 #include<map>
+#include<set>
 #include<string>
 #include<random>
 #include<memory>
@@ -58,26 +59,36 @@ struct GOS_GUI
     SDL_Rect RFace = {0,0,0,0};
     std::vector<std::unique_ptr<GOS_Element>> Childs;
 	int RepeatTicks = 250;
+	std::set<int> *FreeIdPool = new std::set<int>({0, 1, 2});
 
     GOS_GUI() = default;
 
     ~GOS_GUI() = default;
     void AddElement(GOS_Element* element)
     {
-		element->Id = Childs.size();
+		FreeIdPool->insert(*(FreeIdPool->rbegin())+1);
+		element->Id = *(FreeIdPool->begin());
+		FreeIdPool->erase(FreeIdPool->begin());
+		element->FreeIdPool = this->FreeIdPool;
         Childs.push_back(std::unique_ptr<GOS_Element>(element));
     }
 	void AddElementWithId(GOS_Element* element, int newId = -1)
 	{
 		std::unique_ptr<GOS_Element> ptr(element);
-		if(newId > -1)
-			ptr->Id = newId;
-		if(this->GetElementById(ptr->Id) == nullptr){
+		
+		if(newId > -1) ptr->Id = newId;
+		if(FreeIdPool->contains(newId)){
+			Childs.push_back(std::move(ptr));
+			FreeIdPool->insert(*(FreeIdPool->rbegin())+1);
+			FreeIdPool->erase(newId);
+		}
+		else if(this->GetElementById(newId) == nullptr){
 			Childs.push_back(std::move(ptr));
 		}
 		else{
-			throw IdAlreadyExistsException(ptr->Id);
+			throw IdAlreadyExistsException(newId);
 		}
+		return;
 	}
     void Draw(SDL_Renderer* _r)
     {
@@ -113,6 +124,7 @@ struct GOS_GUI
     }
     GOS_Element* GetElementById(int id)
     {
+		if(FreeIdPool->contains(id)) return nullptr;
         for(auto& child : Childs) {
             if(child && child->Id == id) {
                 return child.get();
@@ -140,25 +152,30 @@ struct GOS_GUI
     {
     	for(auto child = Childs.begin(); child != Childs.end(); ++child) {
             if(*child && (*child)->GetName() == name) {
-                 Childs.erase(child);
-				 return;
+                FreeIdPool->insert((*child)->Id); 
+				Childs.erase(child);
+				return;
             }
 			if((*child)->Childs.size() <= 0) continue;
         	if(!(*child)->StoresName(name)) continue;
+			FreeIdPool->insert((*child)->Id);
 			(*child)->EraseByName(name);
 			return;
 		}
 	}
     void EraseElementById(int id)
     {
+		if(FreeIdPool->contains(id)) return;
         for(auto child = Childs.begin(); child != Childs.end(); ++child) {
             if(*child && (*child)->Id == id) {
                 Childs.erase(child);
+				FreeIdPool->insert(id);
 				return;
             }
 			if((*child)->Childs.size() <= 0) continue;
         	if(!(*child)->StoresId(id)) continue;
 			(*child)->EraseById(id);
+			FreeIdPool->insert(id);
 			return;
 		}
 	}
@@ -189,7 +206,7 @@ struct GOS_GUI
 		if(ev.type == SDL_EVENT_TEXT_INPUT) {
 			for(auto& child : Childs) {
 				GOS_TextInputBox* inputBox = dynamic_cast<GOS_TextInputBox*>(child.get());
-            	if(inputBox && inputBox->Name == "TextInputBox") {
+            	if(inputBox && inputBox->Active == true) {
             		int now = SDL_GetTicks();
             		if(inputBox->LastChar != ev.text.text[0]) {
                 		inputBox->Text += ev.text.text;
