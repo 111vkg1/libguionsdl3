@@ -1,0 +1,6 @@
+GOS_Box{
+Name FileBox
+Position 250x250
+Size 100x100
+Color 255x200x0x255
+}

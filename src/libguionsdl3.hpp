@@ -9,6 +9,7 @@
 #include<random>
 #include<memory>
 #include<stdexcept>
+#include<algorithm>
 
 class IdAlreadyExistsException : public std::exception
 {
@@ -52,6 +53,7 @@ SDL_Color TextColor = {0,0,0,255};
 #endif
 
 #include<libguionsdl3/GOS3/GOS_Menu.hpp>
+
 
 struct GOS_GUI
 {
@@ -223,5 +225,7 @@ struct GOS_GUI
 		#endif
     }
 };
+
+#include<libguionsdl3/GOS3/GOS_Take.hpp>
 
 #endif // LIBGUIONSDL3

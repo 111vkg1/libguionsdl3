@@ -129,6 +129,8 @@ int main(int argc, char* argv[])
 	sm->AddElement(sm_bx1);
 	sm->AddElement(sm_bx2);
 
+	GOS_Take(&gui, "./file.txt");
+
 	for(int i = 0; i < 20; i++){
 		auto *el = gui.GetElementById(i);
 		if(el)
