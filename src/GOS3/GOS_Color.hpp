@@ -24,6 +24,13 @@ struct GOS_Color
 		std::snprintf(buffer, sizeof(buffer), "#%02X%02X%02X%02X", this->r, this->g, this->b, this->a);
 		return std::string(buffer);
     }
+	void Set(int r, int g, int b, int a)
+	{
+		this->r = r;
+		this->g = g;
+		this->b = b;
+		this->a = a;
+	}
     GOS_Color(int r, int g, int b, int a)
     {
 		this->r = r;
