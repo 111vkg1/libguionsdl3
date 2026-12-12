@@ -186,6 +186,18 @@ struct GOS_OpenMenu : public GOS_Menu
 				}
 			}
 		}
+        if(TextureCash.find(Text) == TextureCash.end()){
+	        SDL_Surface* _s = TTF_RenderText_Blended_Wrapped(Font, Text.c_str(), Text.size(), TextColor, this->Face.w);
+            TextureCash[Text] = SDL_CreateTextureFromSurface(_r, _s);
+            SDL_DestroySurface(_s);
+        }
+        if(int(Text.size())*12 >= Face.w){
+		    SDL_RenderTexture(_r, TextureCash[Text], nullptr, &Face);
+        }
+        else{
+			SDL_FRect _t = {Face.x + (Face.w - int(Text.size())*12)/2, Face.y, int(Text.size())*12, Face.h};
+            SDL_RenderTexture(_r, TextureCash[Text], nullptr, &_t);
+		}
 	}
 };
 
